@@ -1,0 +1,413 @@
+/* =====================================================
+   ROOT VARIABLES (BRANDING)
+===================================================== */
+:root {
+  --primary-teal: #008080;
+  --dark-teal: #006666;
+
+  --white: #ffffff;
+  --primary-black: #111827;
+
+  --soft-bg: #E6F7F7;
+  --light-bg: #f8fafc;
+  --very-light-teal: #f0fdfa;
+
+  --text-dark: #212529;
+  --text-gray: #6b7280;
+
+  --border-color: #e5e7eb;
+
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.12);
+
+  --transition: all 0.3s ease;
+}
+
+/* =====================================================
+   GLOBAL ENHANCEMENTS
+===================================================== */
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-dark);
+  background: var(--white);
+}
+
+a {
+  text-decoration: none;
+}
+
+.container {
+  max-width: 1200px;
+}
+
+/* =====================================================
+   NAVBAR (BOOTSTRAP OVERRIDE)
+===================================================== */
+.navbar {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+  transition: var(--transition);
+}
+
+.navbar-brand {
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--primary-black) !important;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: var(--text-dark) !important;
+  position: relative;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--primary-teal) !important;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--primary-teal);
+  transition: var(--transition);
+  transform: translateX(-50%);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+/* =====================================================
+   HERO SECTION
+===================================================== */
+.hero-wrapper {
+  padding: 30px 0 80px;
+  background: linear-gradient(135deg, var(--soft-bg), #d6eef3);
+}
+
+.hero-title {
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--primary-black);
+}
+
+.hero-subtitle {
+  font-size: 18px;
+  color: var(--text-gray);
+  max-width: 600px;
+}
+
+/* =====================================================
+   CARDS
+===================================================== */
+.card {
+  border: none;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+}
+
+/* =====================================================
+   FORMS (BOOTSTRAP SAFE)
+===================================================== */
+.form-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.form-control,
+.form-select {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  font-size: 15px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary-teal);
+  box-shadow: 0 0 0 0.2rem rgba(0, 128, 128, 0.25);
+}
+
+textarea.form-control {
+  min-height: 120px;
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-teal), var(--dark-teal));
+  border: none;
+  border-radius: 30px;
+  padding: 12px 28px;
+  font-weight: 700;
+  transition: var(--transition);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-outline-primary {
+  border-color: var(--primary-teal);
+  color: var(--primary-teal);
+}
+
+.btn-outline-primary:hover {
+  background: var(--primary-teal);
+  color: var(--white);
+}
+
+/* =====================================================
+   SECTIONS
+===================================================== */
+.section-padding {
+  padding: 80px 0;
+}
+
+.section-title {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--primary-black);
+}
+
+.section-subtitle {
+  color: var(--text-gray);
+  max-width: 600px;
+  margin: auto;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+.footer {
+  background: var(--primary-black);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.footer a {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.footer a:hover {
+  color: var(--primary-teal);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 20px;
+  font-size: 14px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 36px;
+  }
+
+  .section-title {
+    font-size: 28px;
+  }
+}
+/* =========================================
+   SHOP BY CATEGORY – IMAGE READY
+========================================= */
+
+.cat-circle-card {
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.35s ease;
+}
+
+.cat-circle-card:hover {
+  transform: translateY(-8px);
+}
+
+/* Circle */
+.cat-img-wrap {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #ffffff;              /* stays white */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border: 3px solid #ffffff;        /* default border */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  transition: all 0.35s ease;
+  overflow: hidden;                 /* IMPORTANT for images */
+}
+
+/* Hover → border only */
+.cat-circle-card:hover .cat-img-wrap {
+  border-color: #008080;             /* teal border only */
+  box-shadow: 0 15px 40px rgba(0, 128, 128, 0.25);
+}
+
+/* Image inside */
+.cat-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Text */
+.cat-circle-card h6 {
+  margin-top: 12px;
+  font-weight: 700;
+  transition: color 0.3s ease;
+}
+
+.cat-circle-card:hover h6 {
+  color: #008080;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cat-img-wrap {
+    width: 95px;
+    height: 95px;
+  }
+}
+/* =====================================================
+   ABOUT PAGE – PHARMACARE
+===================================================== */
+
+.page-shell {
+  background: linear-gradient(180deg, var(--very-light-teal), var(--white));
+  padding: 80px 0;
+}
+
+.section-space {
+  min-height: 100vh;
+}
+
+/* ---------- Section Heading ---------- */
+.section-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--primary-teal);
+  font-weight: 700;
+}
+
+.section-heading h2 {
+  font-size: 2.6rem;
+  color: var(--primary-black);
+}
+
+.section-heading p {
+  max-width: 640px;
+  margin: auto;
+  color: var(--text-gray);
+}
+
+/* ---------- Glass Card ---------- */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+.glass-card:hover {
+  transform: translateY(-6px);
+}
+
+/* ---------- Pill Badges ---------- */
+.pill-outline {
+  border: 1px solid var(--primary-teal);
+  color: var(--primary-teal);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+/* ---------- Info Cards ---------- */
+.info-card {
+  display: flex;
+  gap: 16px;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Icon Circle ---------- */
+.icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  color: var(--primary-teal);
+  background: var(--soft-bg);
+}
+
+/* ---------- CTA Banner ---------- */
+.cta-banner {
+  background: linear-gradient(
+    135deg,
+    var(--primary-teal),
+    var(--dark-teal)
+  );
+  border-radius: 22px;
+  padding: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 25px 45px rgba(0, 128, 128, 0.35);
+}
+
+.cta-banner button {
+  font-weight: 700;
+  transition: var(--transition);
+}
+
+.cta-banner button:hover {
+  transform: scale(1.06);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .section-heading h2 {
+    font-size: 2rem;
+  }
+
+  .cta-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+}
