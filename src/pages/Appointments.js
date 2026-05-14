@@ -22,12 +22,12 @@ const Appointments = () => {
       try {
         const res = await axios.get('http://localhost:5000/api/appointment'); // ✅ backend URL
         // Map backend data to match your table
-        const formatted = res.data.map(appt => ({
+        const formatted = res.data.data.map(appt => ({
           _id: appt._id,
           patientName: appt.name,      // map 'name' from backend
           department: appt.department,
           date: appt.date,
-          status: 'pending',           // default status if not stored
+          status: appt.status || 'pending',
           message: appt.message
         }));
         setAppointments(formatted);

@@ -10,6 +10,8 @@ const DoctorAppointment = () => {
     date: "",
     message: "",
   });
+  const [statusMessage, setStatusMessage] = useState(null);
+  const [isError, setIsError] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -17,12 +19,14 @@ const DoctorAppointment = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatusMessage(null);
     try {
-      const res = await axios.post(
+      await axios.post(
         "http://localhost:5000/api/appointment",
         formData
       );
-      alert("Appointment booked successfully!");
+      setStatusMessage("Appointment booked successfully!");
+      setIsError(false);
       setFormData({
         name: "",
         email: "",
@@ -31,16 +35,26 @@ const DoctorAppointment = () => {
         date: "",
         message: "",
       });
+      setTimeout(() => setStatusMessage(null), 3000);
     } catch (err) {
       console.error(err);
-      alert("Failed to book appointment");
+      setStatusMessage("Failed to book appointment");
+      setIsError(true);
+      setTimeout(() => setStatusMessage(null), 3000);
     }
   };
 
   return (
     <div className="container mt-5">
       <h2 className="mb-4 text-center">Book a Doctor Appointment</h2>
-      <form onSubmit={handleSubmit} className="border p-4 rounded shadow-sm bg-light">
+      
+      {statusMessage && (
+        <div className={`alert ${isError ? 'alert-danger' : 'alert-success'} text-center mx-auto`} style={{maxWidth: '600px'}}>
+          {statusMessage}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="border p-4 rounded shadow-sm bg-light mx-auto" style={{maxWidth: '600px'}}>
         <div className="mb-3">
           <label className="form-label">Name</label>
           <input

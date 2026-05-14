@@ -1,17 +1,40 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 
 const Checkout = () => {
   const { cartItems, total, clearCart } = useContext(CartContext);
+  const { user } = useAuth();
   const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', payment: 'cod' });
   const [loading, setLoading] = useState(false);
+
+  const [statusMessage, setStatusMessage] = useState(null);
+  const [isError, setIsError] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setForm(prev => ({
+        ...prev,
+        name: user.name || prev.name,
+        email: user.email || prev.email,
+        phone: user.phone || prev.phone
+      }));
+    }
+  }, [user]);
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async e => {
     e.preventDefault();
-    if (cartItems.length === 0) return alert("Cart is empty!");
+    setStatusMessage(null);
+
+    if (cartItems.length === 0) {
+      setStatusMessage("Cart is empty!");
+      setIsError(true);
+      setTimeout(() => setStatusMessage(null), 3000);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -19,12 +42,16 @@ const Checkout = () => {
         items: cartItems.map(i => ({ name: i.name, price: i.price, quantity: i.quantity })),
         deliveryDetails: form
       });
-      alert("Order placed successfully!");
+      setStatusMessage("Order placed successfully!");
+      setIsError(false);
       clearCart();
-      setForm({ name: '', phone: '', email: '', address: '', payment: 'cod' });
+      setForm({ name: user?.name || '', phone: user?.phone || '', email: user?.email || '', address: '', payment: 'cod' });
+      setTimeout(() => setStatusMessage(null), 3000);
     } catch (err) {
       console.error(err);
-      alert("Failed to place order");
+      setStatusMessage("Failed to place order");
+      setIsError(true);
+      setTimeout(() => setStatusMessage(null), 3000);
     }
     setLoading(false);
   };
@@ -32,6 +59,13 @@ const Checkout = () => {
   return (
     <div className="container my-5">
       <h2 className="text-center mb-4">Checkout</h2>
+      
+      {statusMessage && (
+        <div className={`alert ${isError ? 'alert-danger' : 'alert-success'} text-center`} role="alert">
+          {statusMessage}
+        </div>
+      )}
+
       <div className="row g-4">
         <div className="col-lg-7">
           <div className="card shadow-sm border-0">

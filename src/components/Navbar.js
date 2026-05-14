@@ -1,7 +1,16 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-white py-3 sticky-top shadow">
       <div className="container">
@@ -26,33 +35,65 @@ const Navbar = () => {
           </ul>
           
           <div className="d-flex align-items-center gap-3">
-            
-            <Link 
-              to="/Medicine" 
-              className="btn rounded-pill px-4 shadow-sm"
-              style={{
-                backgroundColor: '#ffebee',
-                color: '#35dcc0ff',
-                fontWeight: '600',
-                border: '2px solid #ffcdd2',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.backgroundColor = '#35dcc0ff';
-                e.currentTarget.style.color = '#ffffffff';
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(220, 53, 69, 0.3)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.backgroundColor = '#ffebee';
-                e.currentTarget.style.color = '#000000ff';
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
-              }}
-            >
-              <i className="bi bi-person-circle me-2"></i>
-              Shop now
-            </Link>
+            {user ? (
+              <>
+                <span className="navbar-user-greeting">
+                  Hi, <strong>{user.name?.split(' ')[0]}</strong>
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="btn rounded-pill px-4 shadow-sm"
+                  id="navbar-logout-btn"
+                  style={{
+                    backgroundColor: '#fff0f0',
+                    color: '#ef4444',
+                    fontWeight: '600',
+                    border: '2px solid #fecaca',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseOver={(e) => {
+                    e.currentTarget.style.backgroundColor = '#ef4444';
+                    e.currentTarget.style.color = '#ffffff';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                  }}
+                  onMouseOut={(e) => {
+                    e.currentTarget.style.backgroundColor = '#fff0f0';
+                    e.currentTarget.style.color = '#ef4444';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link 
+                to="/login" 
+                className="btn rounded-pill px-4 shadow-sm"
+                id="navbar-login-btn"
+                style={{
+                  backgroundColor: '#e0f7f7',
+                  color: '#008080',
+                  fontWeight: '600',
+                  border: '2px solid #b2dfdb',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.backgroundColor = '#008080';
+                  e.currentTarget.style.color = '#ffffff';
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 128, 128, 0.3)';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e0f7f7';
+                  e.currentTarget.style.color = '#008080';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+                }}
+              >
+                <i className="bi bi-person-circle me-2"></i>
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@ const appointmentSchema = new mongoose.Schema({
   department: { type: String, required: true },
   date: { type: String, required: true },
   message: { type: String },
+  status: { type: String, enum: ['pending', 'confirmed', 'completed', 'cancelled'], default: 'pending' },
 }, { timestamps: true });
 
 module.exports = mongoose.model("Appointment", appointmentSchema);
