@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
 
 const AuthContext = createContext();
 
@@ -15,10 +14,14 @@ export const AuthProvider = ({ children }) => {
     const loadUser = async () => {
       if (token) {
         try {
-          const res = await axios.get(`${API}/me`, {
+          const res = await fetch(`${API}/me`, {
             headers: { Authorization: `Bearer ${token}` },
           });
-          setUser(res.data.data);
+          if (!res.ok) {
+            throw new Error('Token invalid');
+          }
+          const data = await res.json();
+          setUser(data.data);
         } catch (err) {
           console.error('Token invalid, logging out');
           logout();
@@ -31,8 +34,20 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const res = await axios.post(`${API}/login`, { email, password });
-    const { token: newToken, ...userData } = res.data.data;
+    const res = await fetch(`${API}/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const error = new Error('Login failed');
+      error.response = { data };
+      throw error;
+    }
+    const { token: newToken, ...userData } = data.data;
     localStorage.setItem('pharmacare_token', newToken);
     setToken(newToken);
     setUser(userData);
@@ -40,8 +55,20 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password, phone, role = 'user') => {
-    const res = await axios.post(`${API}/register`, { name, email, password, phone, role });
-    const { token: newToken, ...userData } = res.data.data;
+    const res = await fetch(`${API}/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ name, email, password, phone, role })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const error = new Error('Registration failed');
+      error.response = { data };
+      throw error;
+    }
+    const { token: newToken, ...userData } = data.data;
     localStorage.setItem('pharmacare_token', newToken);
     setToken(newToken);
     setUser(userData);

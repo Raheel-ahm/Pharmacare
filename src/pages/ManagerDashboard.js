@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
 
 const API = 'http://localhost:5000/api';
 
@@ -13,7 +12,6 @@ const ManagerDashboard = () => {
 
   // Data states
   const [products, setProducts] = useState([]);
-  const [appointments, setAppointments] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
 
@@ -21,7 +19,7 @@ const ManagerDashboard = () => {
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [productForm, setProductForm] = useState({
-    name: '', description: '', price: '', category: '', image: '', inStock: true, discount: 0
+    name: '', description: '', price: '', category: '', image: '', inStock: true, stock: 10, discount: 0
   });
 
   const headers = { Authorization: `Bearer ${token}` };
@@ -29,20 +27,23 @@ const ManagerDashboard = () => {
   const fetchData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [prodRes, apptRes, orderRes] = await Promise.all([
-        axios.get(`${API}/product`, { headers }),
-        axios.get(`${API}/appointment`, { headers }),
-        axios.get(`${API}/order`, { headers }),
+      const [prodRes, orderRes] = await Promise.all([
+        fetch(`${API}/product`), // These are public GET routes, token isn't strictly required
+        fetch(`${API}/order`),
       ]);
-      setProducts(prodRes.data.data || []);
-      setAppointments(apptRes.data.data || []);
-      setOrders(orderRes.data.data || []);
+      if (!prodRes.ok || !orderRes.ok) {
+        throw new Error('Failed to fetch dashboard data');
+      }
+      const prodData = await prodRes.json();
+      const orderData = await orderRes.json();
+      setProducts(prodData.data || []);
+      setOrders(orderData.data || []);
     } catch (err) {
       console.error('Failed to fetch data:', err);
     } finally {
       setLoadingData(false);
     }
-  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // removed token from deps since we don't need it for GET
 
   useEffect(() => {
     if (!user || (user.role !== 'manager' && user.role !== 'admin')) {
@@ -59,7 +60,7 @@ const ManagerDashboard = () => {
 
   // ─── Product CRUD ───
   const resetProductForm = () => {
-    setProductForm({ name: '', description: '', price: '', category: '', image: '', inStock: true, discount: 0 });
+    setProductForm({ name: '', description: '', price: '', category: '', image: '', inStock: true, stock: 10, discount: 0 });
     setEditingProduct(null);
     setShowProductForm(false);
   };
@@ -67,15 +68,24 @@ const ManagerDashboard = () => {
   const handleProductSubmit = async (e) => {
     e.preventDefault();
     try {
-      if (editingProduct) {
-        await axios.put(`${API}/product/${editingProduct._id}`, productForm, { headers });
-      } else {
-        await axios.post(`${API}/product`, productForm, { headers });
+      const url = editingProduct ? `${API}/product/${editingProduct._id}` : `${API}/product`;
+      const method = editingProduct ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          ...headers
+        },
+        body: JSON.stringify(productForm)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to save product');
       }
       fetchData();
       resetProductForm();
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to save product');
+      alert(err.message || 'Failed to save product');
     }
   };
 
@@ -87,6 +97,7 @@ const ManagerDashboard = () => {
       category: product.category || '',
       image: product.image || '',
       inStock: product.inStock,
+      stock: product.stock !== undefined ? product.stock : 10,
       discount: product.discount || 0,
     });
     setEditingProduct(product);
@@ -96,75 +107,73 @@ const ManagerDashboard = () => {
   const deleteProduct = async (id) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
-      await axios.delete(`${API}/product/${id}`, { headers });
+      const res = await fetch(`${API}/product/${id}`, {
+        method: 'DELETE',
+        headers
+      });
+      if (!res.ok) {
+        throw new Error('Failed to delete product');
+      }
       fetchData();
     } catch (err) {
-      alert('Failed to delete product');
-    }
-  };
-
-  // ─── Appointment actions ───
-  const updateAppointmentStatus = async (id, status) => {
-    try {
-      await axios.put(`${API}/appointment/${id}`, { status }, { headers });
-      fetchData();
-    } catch (err) {
-      alert('Failed to update appointment');
-    }
-  };
-
-  const deleteAppointment = async (id) => {
-    if (!window.confirm('Delete this appointment?')) return;
-    try {
-      await axios.delete(`${API}/appointment/${id}`, { headers });
-      fetchData();
-    } catch (err) {
-      alert('Failed to delete appointment');
+      alert(err.message || 'Failed to delete product');
     }
   };
 
   // ─── Order actions ───
   const updateOrderStatus = async (id, status) => {
     try {
-      await axios.put(`${API}/order/${id}`, { status }, { headers });
+      const res = await fetch(`${API}/order/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...headers
+        },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) {
+        throw new Error('Failed to update order');
+      }
       fetchData();
     } catch (err) {
-      alert('Failed to update order');
+      alert(err.message || 'Failed to update order');
     }
   };
 
   const deleteOrder = async (id) => {
     if (!window.confirm('Delete this order?')) return;
     try {
-      await axios.delete(`${API}/order/${id}`, { headers });
+      const res = await fetch(`${API}/order/${id}`, {
+        method: 'DELETE',
+        headers
+      });
+      if (!res.ok) {
+        throw new Error('Failed to delete order');
+      }
       fetchData();
     } catch (err) {
-      alert('Failed to delete order');
+      alert(err.message || 'Failed to delete order');
     }
   };
 
   // ─── Stats ───
   const totalRevenue = orders.reduce((sum, o) => {
+    if (o.status === 'Cancelled') return sum;
     const orderTotal = (o.items || []).reduce((s, item) => s + (item.price * item.quantity), 0);
     return sum + orderTotal;
   }, 0);
 
-  const pendingAppointments = appointments.filter(a => a.status === 'pending').length;
-  const outOfStock = products.filter(p => !p.inStock).length;
+  const lowStockProducts = products.filter(p => p.stock < 5 || !p.inStock);
+  const lowStockCount = lowStockProducts.length;
 
   const sidebarItems = [
-    { id: 'overview', label: 'Overview', icon: '📊' },
-    { id: 'inventory', label: 'Inventory', icon: '📦' },
-    { id: 'appointments', label: 'Appointments', icon: '📅' },
-    { id: 'orders', label: 'Orders', icon: '🛒' },
+    { id: 'overview', label: 'Overview', icon: 'activity' },
+    { id: 'inventory', label: 'Inventory', icon: 'box' },
+    { id: 'orders', label: 'Orders', icon: 'shopping-cart' },
   ];
 
   const getStatusColor = (status) => {
     const colors = {
-      pending: '#f59e0b',
-      confirmed: '#3b82f6',
-      completed: '#10b981',
-      cancelled: '#ef4444',
       Pending: '#f59e0b',
       Processing: '#3b82f6',
       Delivered: '#10b981',
@@ -188,22 +197,11 @@ const ManagerDashboard = () => {
       <aside className={`mgr-sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
         <div className="mgr-sidebar-header">
           <div className="mgr-sidebar-logo">
-            <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
-              <rect width="40" height="40" rx="10" fill="url(#grad)"/>
-              <defs>
-                <linearGradient id="grad" x1="0" y1="0" x2="40" y2="40">
-                  <stop stopColor="#14b8a6"/>
-                  <stop offset="1" stopColor="#0d9488"/>
-                </linearGradient>
-              </defs>
-              <path d="M20 10L20 30M10 20L30 20" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-            </svg>
-            {sidebarOpen && <span>PharmaCare</span>}
+            <img src="/assets/icons/pill.svg" alt="Logo" width="32" height="32" className="me-2" style={{ filter: 'invert(50%) sepia(80%) saturate(1000%) hue-rotate(140deg)' }} />
+            {sidebarOpen && <span className="fw-bold">PharmaCare</span>}
           </div>
-          <button className="mgr-sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle sidebar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              {sidebarOpen ? <path d="M15 18l-6-6 6-6"/> : <path d="M9 18l6-6-6-6"/>}
-            </svg>
+          <button className="mgr-sidebar-toggle border-0 bg-transparent" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle sidebar">
+            <img src="/assets/icons/menu.svg" alt="Toggle" width="24" height="24" style={{ filter: 'invert(60%)' }} />
           </button>
         </div>
 
@@ -215,7 +213,9 @@ const ManagerDashboard = () => {
               className={`mgr-nav-item ${activeTab === item.id ? 'active' : ''}`}
               onClick={() => setActiveTab(item.id)}
             >
-              <span className="mgr-nav-icon">{item.icon}</span>
+              <span className="mgr-nav-icon">
+                <img src={`/assets/icons/${item.icon}.svg`} alt={item.label} width="20" height="20" />
+              </span>
               {sidebarOpen && <span className="mgr-nav-label">{item.label}</span>}
             </button>
           ))}
@@ -223,8 +223,8 @@ const ManagerDashboard = () => {
 
         <div className="mgr-sidebar-footer">
           <div className="mgr-user-card">
-            <div className="mgr-user-avatar">
-              {user?.name?.charAt(0)?.toUpperCase() || 'M'}
+            <div className="mgr-user-avatar d-flex justify-content-center align-items-center bg-light rounded-circle" style={{ width: '32px', height: '32px' }}>
+              <img src="/assets/icons/user.svg" alt="User" width="20" height="20" />
             </div>
             {sidebarOpen && (
               <div className="mgr-user-info">
@@ -234,9 +234,7 @@ const ManagerDashboard = () => {
             )}
           </div>
           <button className="mgr-logout-btn" onClick={handleLogout} id="manager-logout">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
-            </svg>
+            <img src="/assets/icons/log-out.svg" alt="Logout" width="18" height="18" className="me-2" />
             {sidebarOpen && <span>Logout</span>}
           </button>
         </div>
@@ -246,19 +244,21 @@ const ManagerDashboard = () => {
       <main className="mgr-main">
         <header className="mgr-header">
           <div>
-            <h1 className="mgr-page-title">
-              {sidebarItems.find(i => i.id === activeTab)?.icon}{' '}
+            <h1 className="mgr-page-title d-flex align-items-center gap-2">
+              <img src={`/assets/icons/${sidebarItems.find(i => i.id === activeTab)?.icon}.svg`} alt="Tab Icon" width="28" height="28" />
               {sidebarItems.find(i => i.id === activeTab)?.label}
             </h1>
             <p className="mgr-page-subtitle">
-              {activeTab === 'overview' && 'Welcome back! Here\'s your pharmacy overview.'}
+              {activeTab === 'overview' && "Welcome back! Here's your pharmacy overview."}
               {activeTab === 'inventory' && 'Manage your product inventory'}
-              {activeTab === 'appointments' && 'View and manage patient appointments'}
               {activeTab === 'orders' && 'Track and manage customer orders'}
             </p>
           </div>
           <div className="mgr-header-actions">
-            <span className="mgr-date">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            <span className="mgr-date fw-medium text-muted">
+              <img src="/assets/icons/calendar.svg" alt="Calendar" width="18" height="18" className="me-2 mb-1" />
+              {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+            </span>
           </div>
         </header>
 
@@ -268,74 +268,87 @@ const ManagerDashboard = () => {
             <div className="mgr-overview">
               <div className="mgr-stats-grid">
                 <div className="mgr-stat-card stat-products" onClick={() => setActiveTab('inventory')}>
-                  <div className="mgr-stat-icon">📦</div>
-                  <div className="mgr-stat-info">
-                    <span className="mgr-stat-number">{products.length}</span>
-                    <span className="mgr-stat-label">Total Products</span>
+                  <div className="mgr-stat-icon p-2 bg-info bg-opacity-10 rounded">
+                    <img src="/assets/icons/box.svg" alt="Products" width="28" height="28" style={{ filter: 'invert(40%) sepia(80%) saturate(1000%) hue-rotate(180deg)' }} />
                   </div>
-                  {outOfStock > 0 && <span className="mgr-stat-badge badge-warn">{outOfStock} out of stock</span>}
-                </div>
-
-                <div className="mgr-stat-card stat-appointments" onClick={() => setActiveTab('appointments')}>
-                  <div className="mgr-stat-icon">📅</div>
-                  <div className="mgr-stat-info">
-                    <span className="mgr-stat-number">{appointments.length}</span>
-                    <span className="mgr-stat-label">Appointments</span>
+                  <div className="mgr-stat-info mt-2">
+                    <span className="mgr-stat-number fs-3 fw-bold">{products.length}</span>
+                    <span className="mgr-stat-label d-block text-muted">Total Products</span>
                   </div>
-                  {pendingAppointments > 0 && <span className="mgr-stat-badge badge-pending">{pendingAppointments} pending</span>}
+                  {lowStockCount > 0 && <span className="mgr-stat-badge badge-warn mt-2 d-inline-block px-2 py-1 bg-warning bg-opacity-25 text-warning fw-bold rounded">{lowStockCount} Low Stock</span>}
                 </div>
 
                 <div className="mgr-stat-card stat-orders" onClick={() => setActiveTab('orders')}>
-                  <div className="mgr-stat-icon">🛒</div>
-                  <div className="mgr-stat-info">
-                    <span className="mgr-stat-number">{orders.length}</span>
-                    <span className="mgr-stat-label">Total Orders</span>
+                  <div className="mgr-stat-icon p-2 bg-success bg-opacity-10 rounded">
+                    <img src="/assets/icons/shopping-cart.svg" alt="Orders" width="28" height="28" style={{ filter: 'invert(50%) sepia(80%) saturate(500%) hue-rotate(90deg)' }} />
                   </div>
+                  <div className="mgr-stat-info mt-2">
+                    <span className="mgr-stat-number fs-3 fw-bold">{orders.length}</span>
+                    <span className="mgr-stat-label d-block text-muted">Total Orders</span>
+                  </div>
+                  {orders.filter(o => o.status === 'Pending').length > 0 && (
+                    <span className="mgr-stat-badge badge-pending mt-2 d-inline-block px-2 py-1 bg-primary bg-opacity-10 text-primary fw-bold rounded">
+                      {orders.filter(o => o.status === 'Pending').length} Pending
+                    </span>
+                  )}
                 </div>
 
                 <div className="mgr-stat-card stat-revenue">
-                  <div className="mgr-stat-icon">💰</div>
-                  <div className="mgr-stat-info">
-                    <span className="mgr-stat-number">Rs. {totalRevenue.toLocaleString()}</span>
-                    <span className="mgr-stat-label">Total Revenue</span>
+                  <div className="mgr-stat-icon p-2 bg-warning bg-opacity-10 rounded">
+                    <img src="/assets/icons/activity.svg" alt="Revenue" width="28" height="28" style={{ filter: 'invert(70%) sepia(80%) saturate(1000%) hue-rotate(350deg)' }} />
+                  </div>
+                  <div className="mgr-stat-info mt-2">
+                    <span className="mgr-stat-number fs-3 fw-bold">Rs. {totalRevenue.toLocaleString()}</span>
+                    <span className="mgr-stat-label d-block text-muted">Total Revenue</span>
                   </div>
                 </div>
               </div>
 
-              {/* Recent Activity */}
+              {/* Recent Activity Grid */}
               <div className="mgr-recent-grid">
-                <div className="mgr-recent-card">
-                  <h3>Recent Appointments</h3>
-                  {appointments.slice(0, 5).map(apt => (
-                    <div key={apt._id} className="mgr-recent-item">
-                      <div className="mgr-recent-dot" style={{ background: getStatusColor(apt.status) }}></div>
-                      <div className="mgr-recent-info">
-                        <strong>{apt.name}</strong>
-                        <span>{apt.department} — {apt.date}</span>
+                {/* Low Stock Indicators */}
+                <div className="mgr-recent-card border-warning-left border border-warning bg-warning bg-opacity-10 rounded-3 p-4">
+                  <h3 className="d-flex align-items-center gap-2 mb-4 text-warning">
+                    <img src="/assets/icons/alert-circle.svg" alt="Alert" width="24" height="24" style={{ filter: 'invert(50%) sepia(90%) saturate(2000%) hue-rotate(350deg)' }} />
+                    Low Stock Alerts
+                  </h3>
+                  <div className="mgr-alerts-list">
+                    {lowStockProducts.slice(0, 5).map(prod => (
+                      <div key={prod._id} className="mgr-recent-item flex-between p-3 bg-white rounded shadow-sm border border-warning border-opacity-25">
+                        <div className="mgr-recent-info">
+                          <strong className="d-block">{prod.name}</strong>
+                          <span className="text-muted small">{prod.category}</span>
+                        </div>
+                        <span className={`mgr-stock-badge ${prod.stock === 0 || !prod.inStock ? 'out-stock text-danger bg-danger bg-opacity-10 px-3 py-1 rounded-pill fw-bold' : 'low-stock-alert px-3 py-1 rounded-pill fw-bold'}`}>
+                          {prod.stock === 0 || !prod.inStock ? 'Out of Stock' : `${prod.stock} Left`}
+                        </span>
                       </div>
-                      <span className="mgr-status-pill" style={{ color: getStatusColor(apt.status), background: getStatusColor(apt.status) + '18' }}>
-                        {apt.status}
-                      </span>
-                    </div>
-                  ))}
-                  {appointments.length === 0 && <p className="mgr-empty">No appointments yet</p>}
+                    ))}
+                    {lowStockProducts.length === 0 && (
+                      <div className="text-center py-4 text-muted bg-white rounded shadow-sm">
+                        <img src="/assets/icons/check-circle.svg" alt="OK" width="48" height="48" style={{ filter: 'invert(60%) sepia(30%) saturate(1000%) hue-rotate(90deg)', marginBottom: '1rem' }} />
+                        <p className="mt-2 mb-0 fw-medium">All products are healthy and fully in-stock!</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div className="mgr-recent-card">
-                  <h3>Recent Orders</h3>
+                {/* Recent Orders */}
+                <div className="mgr-recent-card bg-white rounded-3 p-4 border shadow-sm">
+                  <h3 className="mb-4">Recent Orders</h3>
                   {orders.slice(0, 5).map(ord => (
-                    <div key={ord._id} className="mgr-recent-item">
-                      <div className="mgr-recent-dot" style={{ background: getStatusColor(ord.status) }}></div>
-                      <div className="mgr-recent-info">
-                        <strong>{ord.deliveryDetails?.name || 'Customer'}</strong>
-                        <span>{(ord.items || []).length} items — Rs. {(ord.items || []).reduce((s, i) => s + i.price * i.quantity, 0)}</span>
+                    <div key={ord._id} className="mgr-recent-item d-flex align-items-center gap-3 p-3 border-bottom">
+                      <div className="mgr-recent-dot rounded-circle" style={{ width: '12px', height: '12px', background: getStatusColor(ord.status) }}></div>
+                      <div className="mgr-recent-info flex-grow-1">
+                        <strong className="d-block">{ord.deliveryDetails?.name || 'Customer'}</strong>
+                        <span className="text-muted small">{(ord.items || []).length} items — Rs. {(ord.items || []).reduce((s, i) => s + i.price * i.quantity, 0)}</span>
                       </div>
-                      <span className="mgr-status-pill" style={{ color: getStatusColor(ord.status), background: getStatusColor(ord.status) + '18' }}>
+                      <span className="mgr-status-pill px-3 py-1 rounded-pill fw-bold" style={{ color: getStatusColor(ord.status), background: getStatusColor(ord.status) + '18', fontSize: '0.85rem' }}>
                         {ord.status}
                       </span>
                     </div>
                   ))}
-                  {orders.length === 0 && <p className="mgr-empty">No orders yet</p>}
+                  {orders.length === 0 && <p className="mgr-empty text-center py-4 text-muted">No orders yet</p>}
                 </div>
               </div>
             </div>
@@ -344,16 +357,14 @@ const ManagerDashboard = () => {
           {/* ═══════ INVENTORY TAB ═══════ */}
           {activeTab === 'inventory' && (
             <div className="mgr-inventory">
-              <div className="mgr-section-header">
-                <h3>{products.length} Products</h3>
+              <div className="mgr-section-header d-flex justify-content-between align-items-center mb-4">
+                <h3 className="m-0">{products.length} Products</h3>
                 <button
-                  className="mgr-add-btn"
+                  className="mgr-add-btn btn btn-primary d-flex align-items-center gap-2"
                   id="add-product-btn"
                   onClick={() => { resetProductForm(); setShowProductForm(true); }}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                  </svg>
+                  <img src="/assets/icons/plus.svg" alt="Add" width="20" height="20" style={{ filter: 'invert(100%)' }} />
                   Add Product
                 </button>
               </div>
@@ -362,46 +373,108 @@ const ManagerDashboard = () => {
               {showProductForm && (
                 <div className="mgr-modal-overlay" onClick={() => resetProductForm()}>
                   <div className="mgr-modal" onClick={e => e.stopPropagation()}>
-                    <div className="mgr-modal-header">
-                      <h3>{editingProduct ? 'Edit Product' : 'Add New Product'}</h3>
-                      <button className="mgr-modal-close" onClick={resetProductForm}>&times;</button>
+                    <div className="mgr-modal-header border-bottom pb-3 mb-4">
+                      <h3 className="m-0">{editingProduct ? 'Edit Product' : 'Add New Product'}</h3>
+                      <button className="mgr-modal-close btn btn-light border-0" onClick={resetProductForm}>
+                        <img src="/assets/icons/x-circle.svg" alt="Close" width="24" height="24" />
+                      </button>
                     </div>
                     <form onSubmit={handleProductSubmit} id="product-form">
-                      <div className="mgr-form-grid">
-                        <div className="mgr-form-group">
-                          <label>Product Name</label>
-                          <input type="text" value={productForm.name} onChange={e => setProductForm({...productForm, name: e.target.value})} required />
+                      <div className="mgr-form-grid row g-3 mb-3">
+                        <div className="mgr-form-group col-md-6">
+                          <label className="form-label fw-bold">Product Name</label>
+                          <input 
+                            type="text" 
+                            className="form-control"
+                            value={productForm.name} 
+                            onChange={e => setProductForm({...productForm, name: e.target.value})} 
+                            placeholder="Enter product name" 
+                            required 
+                          />
                         </div>
-                        <div className="mgr-form-group">
-                          <label>Category</label>
-                          <input type="text" value={productForm.category} onChange={e => setProductForm({...productForm, category: e.target.value})} />
+                        <div className="mgr-form-group col-md-6">
+                          <label className="form-label fw-bold">Category</label>
+                          <input 
+                            type="text" 
+                            className="form-control"
+                            value={productForm.category} 
+                            onChange={e => setProductForm({...productForm, category: e.target.value})} 
+                            placeholder="Enter product category" 
+                          />
                         </div>
-                        <div className="mgr-form-group">
-                          <label>Price (Rs.)</label>
-                          <input type="number" value={productForm.price} onChange={e => setProductForm({...productForm, price: e.target.value})} required min="0" />
+                        <div className="mgr-form-group col-md-4">
+                          <label className="form-label fw-bold">Price (Rs.)</label>
+                          <input 
+                            type="number" 
+                            className="form-control"
+                            value={productForm.price} 
+                            onChange={e => setProductForm({...productForm, price: parseFloat(e.target.value) || 0})} 
+                            placeholder="Enter price amount" 
+                            required 
+                            min="0" 
+                          />
                         </div>
-                        <div className="mgr-form-group">
-                          <label>Discount (%)</label>
-                          <input type="number" value={productForm.discount} onChange={e => setProductForm({...productForm, discount: e.target.value})} min="0" max="100" />
+                        <div className="mgr-form-group col-md-4">
+                          <label className="form-label fw-bold">Discount (%)</label>
+                          <input 
+                            type="number" 
+                            className="form-control"
+                            value={productForm.discount} 
+                            onChange={e => setProductForm({...productForm, discount: parseFloat(e.target.value) || 0})} 
+                            placeholder="Enter discount percentage" 
+                            min="0" 
+                            max="100" 
+                          />
+                        </div>
+                        <div className="mgr-form-group col-md-4">
+                          <label className="form-label fw-bold">Stock Quantity</label>
+                          <input 
+                            type="number" 
+                            className="form-control"
+                            value={productForm.stock} 
+                            onChange={e => setProductForm({...productForm, stock: parseInt(e.target.value) || 0})} 
+                            placeholder="Enter current stock units" 
+                            required 
+                            min="0" 
+                          />
                         </div>
                       </div>
-                      <div className="mgr-form-group">
-                        <label>Description</label>
-                        <textarea value={productForm.description} onChange={e => setProductForm({...productForm, description: e.target.value})} required rows="3" />
+                      <div className="mgr-form-group mb-3">
+                        <label className="form-label fw-bold">Description</label>
+                        <textarea 
+                          className="form-control"
+                          value={productForm.description} 
+                          onChange={e => setProductForm({...productForm, description: e.target.value})} 
+                          placeholder="Enter product details and description" 
+                          required 
+                          rows="3" 
+                        />
                       </div>
-                      <div className="mgr-form-group">
-                        <label>Image URL</label>
-                        <input type="text" value={productForm.image} onChange={e => setProductForm({...productForm, image: e.target.value})} placeholder="https://..." />
+                      <div className="mgr-form-group mb-3">
+                        <label className="form-label fw-bold">Image URL</label>
+                        <input 
+                          type="text" 
+                          className="form-control"
+                          value={productForm.image} 
+                          onChange={e => setProductForm({...productForm, image: e.target.value})} 
+                          placeholder="Enter image asset URL" 
+                        />
                       </div>
-                      <div className="mgr-form-group mgr-checkbox-group">
-                        <label>
-                          <input type="checkbox" checked={productForm.inStock} onChange={e => setProductForm({...productForm, inStock: e.target.checked})} />
-                          <span>In Stock</span>
+                      <div className="mgr-form-group mgr-checkbox-group form-check mb-4">
+                        <input 
+                          type="checkbox" 
+                          className="form-check-input"
+                          id="inStockCheck"
+                          checked={productForm.inStock} 
+                          onChange={e => setProductForm({...productForm, inStock: e.target.checked})} 
+                        />
+                        <label className="form-check-label fw-bold" htmlFor="inStockCheck">
+                          In Stock / Available for Sale
                         </label>
                       </div>
-                      <div className="mgr-form-actions">
-                        <button type="button" className="mgr-btn-secondary" onClick={resetProductForm}>Cancel</button>
-                        <button type="submit" className="mgr-btn-primary">{editingProduct ? 'Update' : 'Add'} Product</button>
+                      <div className="mgr-form-actions d-flex justify-content-end gap-2 pt-3 border-top">
+                        <button type="button" className="btn btn-secondary" onClick={resetProductForm}>Cancel</button>
+                        <button type="submit" className="btn btn-primary px-4">{editingProduct ? 'Update' : 'Add'} Product</button>
                       </div>
                     </form>
                   </div>
@@ -409,49 +482,52 @@ const ManagerDashboard = () => {
               )}
 
               {/* Products table */}
-              <div className="mgr-table-wrapper">
-                <table className="mgr-table" id="products-table">
-                  <thead>
+              <div className="mgr-table-wrapper bg-white rounded-3 shadow-sm border overflow-hidden">
+                <table className="mgr-table w-100" id="products-table">
+                  <thead className="bg-light">
                     <tr>
-                      <th>Product</th>
-                      <th>Category</th>
-                      <th>Price</th>
-                      <th>Discount</th>
-                      <th>Stock</th>
-                      <th>Actions</th>
+                      <th className="p-3 border-bottom">Product</th>
+                      <th className="p-3 border-bottom">Category</th>
+                      <th className="p-3 border-bottom">Price</th>
+                      <th className="p-3 border-bottom">Discount</th>
+                      <th className="p-3 border-bottom">Stock Status</th>
+                      <th className="p-3 border-bottom">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {products.map(product => (
-                      <tr key={product._id}>
-                        <td>
-                          <div className="mgr-product-cell">
-                            {product.image && <img src={product.image} alt={product.name} className="mgr-product-thumb" />}
+                      <tr key={product._id} className={`${product.stock < 5 || !product.inStock ? 'table-row-warning' : ''} border-bottom`}>
+                        <td className="p-3">
+                          <div className="mgr-product-cell d-flex align-items-center gap-3">
+                            {product.image && <img src={product.image} alt={product.name} className="mgr-product-thumb rounded shadow-sm" style={{ width: '48px', height: '48px', objectFit: 'cover' }} />}
                             <div>
-                              <strong>{product.name}</strong>
-                              <small>{product.description?.substring(0, 50)}...</small>
+                              <strong className="d-block text-dark">{product.name}</strong>
+                              <small className="d-block text-muted text-truncate" style={{ maxWidth: '250px' }}>{product.description}</small>
                             </div>
                           </div>
                         </td>
-                        <td><span className="mgr-category-badge">{product.category}</span></td>
-                        <td>Rs. {product.price}</td>
-                        <td>{product.discount}%</td>
-                        <td>
-                          <span className={`mgr-stock-badge ${product.inStock ? 'in-stock' : 'out-stock'}`}>
-                            {product.inStock ? 'In Stock' : 'Out of Stock'}
-                          </span>
+                        <td className="p-3"><span className="mgr-category-badge px-3 py-1 rounded-pill bg-light text-secondary border fw-medium">{product.category}</span></td>
+                        <td className="p-3 fw-medium">Rs. {product.price}</td>
+                        <td className="p-3">{product.discount}%</td>
+                        <td className="p-3">
+                          <div className="mgr-stock-column d-flex align-items-center gap-2">
+                            <span className={`mgr-stock-badge px-3 py-1 rounded-pill fw-bold ${product.stock === 0 || !product.inStock ? 'out-stock text-danger bg-danger bg-opacity-10' : (product.stock < 5 ? 'low-stock-alert text-warning bg-warning bg-opacity-10' : 'in-stock text-success bg-success bg-opacity-10')}`}>
+                              {product.stock === 0 || !product.inStock ? 'Out of Stock' : `${product.stock} Units`}
+                            </span>
+                            {(product.stock < 5 && product.stock > 0 && product.inStock) && (
+                              <span className="mgr-warning-text d-flex align-items-center" title="Low Stock">
+                                <img src="/assets/icons/alert-circle.svg" alt="Warning" width="18" height="18" style={{ filter: 'invert(50%) sepia(90%) saturate(2000%) hue-rotate(350deg)' }} />
+                              </span>
+                            )}
+                          </div>
                         </td>
-                        <td>
-                          <div className="mgr-action-btns">
-                            <button className="mgr-action-edit" onClick={() => editProduct(product)} title="Edit">
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                              </svg>
+                        <td className="p-3">
+                          <div className="mgr-action-btns d-flex gap-2">
+                            <button className="mgr-action-edit btn btn-sm btn-outline-primary p-2 d-flex align-items-center" onClick={() => editProduct(product)} title="Edit">
+                              <img src="/assets/icons/edit.svg" alt="Edit" width="16" height="16" style={{ filter: 'invert(40%) sepia(80%) saturate(1000%) hue-rotate(200deg)' }} />
                             </button>
-                            <button className="mgr-action-delete" onClick={() => deleteProduct(product._id)} title="Delete">
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                              </svg>
+                            <button className="mgr-action-delete btn btn-sm btn-outline-danger p-2 d-flex align-items-center" onClick={() => deleteProduct(product._id)} title="Delete">
+                              <img src="/assets/icons/trash-2.svg" alt="Delete" width="16" height="16" style={{ filter: 'invert(30%) sepia(80%) saturate(1000%) hue-rotate(340deg)' }} />
                             </button>
                           </div>
                         </td>
@@ -459,68 +535,7 @@ const ManagerDashboard = () => {
                     ))}
                   </tbody>
                 </table>
-                {products.length === 0 && <p className="mgr-empty-table">No products found. Add your first product!</p>}
-              </div>
-            </div>
-          )}
-
-          {/* ═══════ APPOINTMENTS TAB ═══════ */}
-          {activeTab === 'appointments' && (
-            <div className="mgr-appointments">
-              <div className="mgr-section-header">
-                <h3>{appointments.length} Appointments</h3>
-                <div className="mgr-filter-pills">
-                  <span className="mgr-pill active">All</span>
-                </div>
-              </div>
-
-              <div className="mgr-table-wrapper">
-                <table className="mgr-table" id="appointments-table">
-                  <thead>
-                    <tr>
-                      <th>Patient</th>
-                      <th>Contact</th>
-                      <th>Department</th>
-                      <th>Date</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {appointments.map(apt => (
-                      <tr key={apt._id}>
-                        <td><strong>{apt.name}</strong></td>
-                        <td>
-                          <div>{apt.email}</div>
-                          <small>{apt.phone}</small>
-                        </td>
-                        <td>{apt.department}</td>
-                        <td>{apt.date}</td>
-                        <td>
-                          <select
-                            className="mgr-status-select"
-                            value={apt.status}
-                            onChange={e => updateAppointmentStatus(apt._id, e.target.value)}
-                            style={{ color: getStatusColor(apt.status) }}
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
-                          </select>
-                        </td>
-                        <td>
-                          <button className="mgr-action-delete" onClick={() => deleteAppointment(apt._id)} title="Delete">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {appointments.length === 0 && <p className="mgr-empty-table">No appointments found.</p>}
+                {products.length === 0 && <div className="text-center py-5 text-muted"><p className="m-0 fs-5">No products found. Add your first product!</p></div>}
               </div>
             </div>
           )}
@@ -528,49 +543,49 @@ const ManagerDashboard = () => {
           {/* ═══════ ORDERS TAB ═══════ */}
           {activeTab === 'orders' && (
             <div className="mgr-orders">
-              <div className="mgr-section-header">
-                <h3>{orders.length} Orders</h3>
+              <div className="mgr-section-header mb-4">
+                <h3 className="m-0">{orders.length} Orders</h3>
               </div>
 
-              <div className="mgr-table-wrapper">
-                <table className="mgr-table" id="orders-table">
-                  <thead>
+              <div className="mgr-table-wrapper bg-white rounded-3 shadow-sm border overflow-hidden">
+                <table className="mgr-table w-100" id="orders-table">
+                  <thead className="bg-light">
                     <tr>
-                      <th>Customer</th>
-                      <th>Contact</th>
-                      <th>Items</th>
-                      <th>Total</th>
-                      <th>Status</th>
-                      <th>Actions</th>
+                      <th className="p-3 border-bottom">Customer</th>
+                      <th className="p-3 border-bottom">Contact</th>
+                      <th className="p-3 border-bottom">Items Ordered</th>
+                      <th className="p-3 border-bottom">Grand Total</th>
+                      <th className="p-3 border-bottom">Status</th>
+                      <th className="p-3 border-bottom">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {orders.map(order => (
-                      <tr key={order._id}>
-                        <td>
-                          <strong>{order.deliveryDetails?.name || 'N/A'}</strong>
-                          <br /><small>{order.deliveryDetails?.address}</small>
+                      <tr key={order._id} className="border-bottom">
+                        <td className="p-3">
+                          <strong className="d-block text-dark">{order.deliveryDetails?.name || 'N/A'}</strong>
+                          <small className="text-muted d-block mt-1" style={{ maxWidth: '200px', whiteSpace: 'normal' }}>{order.deliveryDetails?.address}</small>
                         </td>
-                        <td>
-                          <div>{order.deliveryDetails?.email}</div>
-                          <small>{order.deliveryDetails?.phone}</small>
+                        <td className="p-3">
+                          <div className="text-dark">{order.deliveryDetails?.email}</div>
+                          <small className="text-muted">{order.deliveryDetails?.phone}</small>
                         </td>
-                        <td>
-                          <div className="mgr-order-items">
+                        <td className="p-3">
+                          <div className="mgr-order-items d-flex flex-wrap gap-2">
                             {(order.items || []).map((item, i) => (
-                              <span key={i} className="mgr-order-item-pill">
+                              <span key={i} className="mgr-order-item-pill px-2 py-1 bg-light border rounded text-secondary small">
                                 {item.name} x{item.quantity}
                               </span>
                             ))}
                           </div>
                         </td>
-                        <td>Rs. {(order.items || []).reduce((s, i) => s + i.price * i.quantity, 0)}</td>
-                        <td>
+                        <td className="p-3 fw-bold text-dark">Rs. {(order.items || []).reduce((s, i) => s + i.price * i.quantity, 0)}</td>
+                        <td className="p-3">
                           <select
-                            className="mgr-status-select"
+                            className="mgr-status-select form-select form-select-sm fw-bold border-2"
                             value={order.status}
                             onChange={e => updateOrderStatus(order._id, e.target.value)}
-                            style={{ color: getStatusColor(order.status) }}
+                            style={{ color: getStatusColor(order.status), borderColor: getStatusColor(order.status) + '40', backgroundColor: getStatusColor(order.status) + '10' }}
                           >
                             <option value="Pending">Pending</option>
                             <option value="Processing">Processing</option>
@@ -578,18 +593,16 @@ const ManagerDashboard = () => {
                             <option value="Cancelled">Cancelled</option>
                           </select>
                         </td>
-                        <td>
-                          <button className="mgr-action-delete" onClick={() => deleteOrder(order._id)} title="Delete">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                            </svg>
+                        <td className="p-3">
+                          <button className="mgr-action-delete btn btn-sm btn-outline-danger p-2 d-flex align-items-center" onClick={() => deleteOrder(order._id)} title="Delete">
+                            <img src="/assets/icons/trash-2.svg" alt="Delete" width="16" height="16" style={{ filter: 'invert(30%) sepia(80%) saturate(1000%) hue-rotate(340deg)' }} />
                           </button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {orders.length === 0 && <p className="mgr-empty-table">No orders found.</p>}
+                {orders.length === 0 && <div className="text-center py-5 text-muted"><p className="m-0 fs-5">No orders found.</p></div>}
               </div>
             </div>
           )}

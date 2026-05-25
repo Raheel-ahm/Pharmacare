@@ -5,8 +5,6 @@ import './manager.css';
 
 import Home from './pages/Home';
 import Medicine from './pages/Medicine';
-import DoctorAppointment from './pages/DoctorAppointment';
-import Appointments from './pages/Appointments'; 
 import Cart from './pages/Cart';
 import About from './pages/About';
 import Checkout from "./pages/Checkout";
@@ -67,8 +65,6 @@ function AppRoutes() {
       {/* User pages — with navbar */}
       <Route path="/home" element={<UserRoute><Home /></UserRoute>} />
       <Route path="/medicine" element={<UserRoute><Medicine /></UserRoute>} />
-      <Route path="/doctor-appointment" element={<UserRoute><DoctorAppointment /></UserRoute>} />
-      <Route path="/appointments" element={<UserRoute><Appointments /></UserRoute>} />
       <Route path="/cart" element={<UserRoute><Cart /></UserRoute>} />
       <Route path="/about" element={<UserRoute><About /></UserRoute>} />
       <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />

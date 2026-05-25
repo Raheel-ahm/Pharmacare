@@ -28,8 +28,6 @@ const Navbar = () => {
           <ul className="navbar-nav mx-auto mb-2 mb-lg-0 fw-bold small">
             <li className="nav-item"><Link className="nav-link px-3 text-primary" to="/Home">Home</Link></li>
             <li className="nav-item"><Link className="nav-link px-3" to="/Medicine">Medicines</Link></li>
-            <li className="nav-item"><Link className="nav-link px-3" to="/doctor-appointment">Doctor Appointment</Link></li>
-            <li className="nav-item"><Link className="nav-link px-3" to="/appointments">Appointment </Link></li>
             <li className="nav-item"><Link className="nav-link px-3" to="/cart">Cart</Link></li>
             <li className="nav-item"><Link className="nav-link px-3" to="/About">About Us</Link></li>
           </ul>

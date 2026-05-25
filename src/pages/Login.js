@@ -47,42 +47,34 @@ const Login = () => {
         <div className="auth-branding">
           <div className="auth-branding-content">
             <div className="auth-logo-wrapper">
-              <div className="auth-logo-icon">
-                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                  <rect width="40" height="40" rx="12" fill="white" fillOpacity="0.2"/>
-                  <path d="M20 8L20 32M8 20L32 20" stroke="white" strokeWidth="3" strokeLinecap="round"/>
-                  <circle cx="20" cy="20" r="6" stroke="white" strokeWidth="2" fill="none"/>
-                </svg>
+              <div className="auth-logo-icon bg-transparent">
+                <img src="/assets/icons/pill.svg" alt="Logo" width="40" height="40" style={{ filter: 'invert(100%)' }} />
               </div>
               <span className="auth-logo-text">PharmaCare</span>
             </div>
             
             <h1 className="auth-branding-title">Welcome Back</h1>
             <p className="auth-branding-desc">
-              Your trusted healthcare companion. Access medicines, book appointments, 
-              and manage your health — all in one place.
+              Your trusted healthcare companion. Access medicines and manage your health essentials — all in one place.
             </p>
 
             <div className="auth-features">
               <div className="auth-feature-item">
-                <div className="auth-feature-icon">🏥</div>
-                <div>
-                  <strong>Doctor Appointments</strong>
-                  <p>Book and manage appointments easily</p>
+                <div className="auth-feature-icon fs-3">
+                  <img src="/assets/icons/shopping-cart.svg" alt="Cart" width="24" height="24" style={{ filter: 'invert(100%)' }} />
                 </div>
-              </div>
-              <div className="auth-feature-item">
-                <div className="auth-feature-icon">💊</div>
                 <div>
                   <strong>Online Pharmacy</strong>
-                  <p>Order medicines with home delivery</p>
+                  <p>Order medicines with express home delivery</p>
                 </div>
               </div>
               <div className="auth-feature-item">
-                <div className="auth-feature-icon">📊</div>
+                <div className="auth-feature-icon fs-3">
+                  <img src="/assets/icons/activity.svg" alt="Activity" width="24" height="24" style={{ filter: 'invert(100%)' }} />
+                </div>
                 <div>
                   <strong>Manager Dashboard</strong>
-                  <p>Full inventory & appointment control</p>
+                  <p>Full inventory and order control</p>
                 </div>
               </div>
             </div>
@@ -98,10 +90,8 @@ const Login = () => {
             </div>
 
             {error && (
-              <div className="auth-alert auth-alert-error">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                  <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 10.5a.75.75 0 110-1.5.75.75 0 010 1.5zM8.75 4.75a.75.75 0 00-1.5 0v3.5a.75.75 0 001.5 0v-3.5z"/>
-                </svg>
+              <div className="auth-alert auth-alert-error d-flex align-items-center gap-2">
+                <img src="/assets/icons/x-circle.svg" alt="Error" width="16" height="16" />
                 {error}
               </div>
             )}
@@ -110,14 +100,14 @@ const Login = () => {
               <div className="auth-input-group">
                 <label htmlFor="login-email">Email Address</label>
                 <div className="auth-input-wrapper">
-                  <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                    <path d="M22 4L12 13 2 4"/>
-                  </svg>
+                  <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }}>
+                    <img src="/assets/icons/mail.svg" alt="Email" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                  </span>
                   <input
                     type="email"
                     id="login-email"
-                    placeholder="you@example.com"
+                    className="form-control ps-5 py-2"
+                    placeholder="Enter your email address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -125,17 +115,17 @@ const Login = () => {
                 </div>
               </div>
 
-              <div className="auth-input-group">
+              <div className="auth-input-group mt-3">
                 <label htmlFor="login-password">Password</label>
-                <div className="auth-input-wrapper">
-                  <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="11" width="18" height="11" rx="2"/>
-                    <path d="M7 11V7a5 5 0 0110 0v4"/>
-                  </svg>
+                <div className="auth-input-wrapper position-relative">
+                  <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }}>
+                    <img src="/assets/icons/lock.svg" alt="Lock" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                  </span>
                   <input
                     type={showPassword ? 'text' : 'password'}
                     id="login-password"
-                    placeholder="••••••••"
+                    className="form-control ps-5 pe-5 py-2"
+                    placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -143,20 +133,15 @@ const Login = () => {
                   />
                   <button
                     type="button"
-                    className="auth-toggle-password"
+                    className="auth-toggle-password border-0 bg-transparent"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label="Toggle password visibility"
+                    style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}
                   >
                     {showPassword ? (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
-                        <line x1="1" y1="1" x2="23" y2="23"/>
-                      </svg>
+                      <img src="/assets/icons/eye-off.svg" alt="Hide" width="18" height="18" style={{ filter: 'invert(50%)' }} />
                     ) : (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                      </svg>
+                      <img src="/assets/icons/eye.svg" alt="Show" width="18" height="18" style={{ filter: 'invert(50%)' }} />
                     )}
                   </button>
                 </div>
@@ -164,37 +149,34 @@ const Login = () => {
 
               <button
                 type="submit"
-                className="auth-submit-btn"
+                className="auth-submit-btn w-100 mt-4 d-flex justify-content-center align-items-center gap-2"
                 id="login-submit"
                 disabled={loading}
               >
                 {loading ? (
-                  <span className="auth-spinner"></span>
+                  <span className="auth-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                 ) : (
                   <>
                     Sign In
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
+                    <img src="/assets/icons/chevron-left.svg" alt="Arrow" width="18" height="18" style={{ filter: 'invert(100%)', transform: 'rotate(180deg)' }} />
                   </>
                 )}
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>or</span>
+            <div className="auth-divider my-4 d-flex align-items-center">
+              <span className="border-top flex-grow-1"></span>
+              <span className="mx-3 text-muted">or</span>
+              <span className="border-top flex-grow-1"></span>
             </div>
 
-            <p className="auth-switch-text">
+            <p className="auth-switch-text text-center">
               Don't have an account?{' '}
-              <Link to="/register" className="auth-switch-link">Create Account</Link>
+              <Link to="/register" className="auth-switch-link text-decoration-none fw-bold">Create Account</Link>
             </p>
 
-            <div className="auth-role-hint">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 16v-4M12 8h.01"/>
-              </svg>
+            <div className="auth-role-hint mt-4 d-flex align-items-start gap-2 p-3 bg-light rounded text-muted small">
+              <img src="/assets/icons/shield.svg" alt="Info" width="16" height="16" className="mt-1" style={{ filter: 'invert(50%)' }} />
               <span>Managers are automatically redirected to the dashboard after login</span>
             </div>
           </div>

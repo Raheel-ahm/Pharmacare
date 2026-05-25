@@ -703,3 +703,38 @@
   .mgr-recent-grid { grid-template-columns: 1fr; }
   .mgr-form-grid { grid-template-columns: 1fr; }
 }
+
+/* --- PREMIUM ADDITIONS --- */
+.low-stock-alert, .mgr-stock-badge.low-stock-alert {
+  background: #fff3e0 !important;
+  color: #e65100 !important;
+  border: 1px solid #ffcc80;
+}
+.table-row-warning {
+  background-color: #fffde7 !important;
+}
+.table-row-warning:hover td {
+  background-color: #fff9c4 !important;
+}
+.border-warning-left {
+  border-left: 4px solid #f59e0b !important;
+}
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mgr-stock-column {
+  display: flex;
+  align-items: center;
+}
+.mgr-warning-text {
+  color: #e65100;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+.mgr-alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

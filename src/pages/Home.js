@@ -7,15 +7,6 @@ import expertImg from '../components/image9.jpg';
 
 const Home = () => {
 
-const categories = [
-  { name: 'Baby Care', icon: 'bi-emoji-smile', color: '#008080', image: "/assets/image1.jpg" },
-  { name: 'Personal Care', icon: 'bi-heart-pulse', color: '#000000', image: "/assets/image2.jpg" },
-  { name: 'Ayurveda', icon: 'bi-flower1', color: '#008080', image: "/assets/image3.jpg" },
-  { name: 'Devices', icon: 'bi-smartwatch', color: '#000000', image: "/assets/image4.jpg" },
-  { name: 'Surgicals', icon: 'bi-bandaid', color: '#008080', image: "/assets/image5.jpg" },
-  { name: 'Supplements', icon: 'bi-lightning-charge', color: '#000000', image: "/assets/image6.jpg" }
-];
-
 
   const products = [
     { 
@@ -77,8 +68,8 @@ const categories = [
                   <i className="bi bi-upload me-2"></i> Upload Prescription
                 </button>
 
-                <Link to="/doctor-appointment" className="btn btn-outline-secondary btn-lg border-0 shadow-sm bg-white">
-                  <i className="bi bi-calendar-check me-2 text-primary"></i> Book Doctor
+                <Link to="/medicine" className="btn btn-outline-secondary btn-lg border-0 shadow-sm bg-white">
+                  <i className="bi bi-capsule-pill me-2 text-primary"></i> Browse Medicines
                 </Link>
               </div>
 
@@ -368,19 +359,6 @@ const categories = [
       </div>
     </section>
 
-      {/* DOCTOR APPOINTMENT BANNER */}
-      <section className="py-5">
-        <div className="container">
-          <div className="bg-teal text-white p-5 rounded" style={{ backgroundColor: '#008080' }}>
-            <h2 className="fw-bold mb-3">Not feeling well?</h2>
-            <p className="lead">Consult doctors online anytime, anywhere.</p>
-
-            <Link to="/doctor-appointment" className="btn btn-light fw-bold mt-3">
-              Book Appointment
-            </Link>
-          </div>
-        </div>
-      </section>
 
     </div>
   );

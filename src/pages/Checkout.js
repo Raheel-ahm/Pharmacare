@@ -1,7 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
 
 const Checkout = () => {
   const { cartItems, total, clearCart } = useContext(CartContext);
@@ -38,10 +37,19 @@ const Checkout = () => {
 
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/order", {
-        items: cartItems.map(i => ({ name: i.name, price: i.price, quantity: i.quantity })),
-        deliveryDetails: form
+      const res = await fetch("http://localhost:5000/api/order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          items: cartItems.map(i => ({ name: i.name, price: i.price, quantity: i.quantity })),
+          deliveryDetails: form
+        })
       });
+      if (!res.ok) {
+        throw new Error("Failed to place order");
+      }
       setStatusMessage("Order placed successfully!");
       setIsError(false);
       clearCart();
@@ -78,6 +86,7 @@ const Checkout = () => {
                     className="form-control"
                     name="name"
                     required
+                    placeholder="Enter your full name"
                     value={form.name}
                     onChange={handleChange}
                   />
@@ -88,6 +97,7 @@ const Checkout = () => {
                     className="form-control"
                     name="phone"
                     required
+                    placeholder="Enter your phone number"
                     value={form.phone}
                     onChange={handleChange}
                   />
@@ -98,6 +108,7 @@ const Checkout = () => {
                     type="email"
                     className="form-control"
                     name="email"
+                    placeholder="Enter your email address"
                     value={form.email}
                     onChange={handleChange}
                   />
@@ -109,6 +120,7 @@ const Checkout = () => {
                     rows="3"
                     name="address"
                     required
+                    placeholder="Enter your complete delivery address"
                     value={form.address}
                     onChange={handleChange}
                   ></textarea>

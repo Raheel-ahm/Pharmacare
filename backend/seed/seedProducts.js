@@ -11,6 +11,7 @@ const products = [
     category: "Pain Relief",
     image: "/assets/image7.jpg",
     inStock: true,
+    stock: 25,
     discount: 10,
   },
   {
@@ -20,6 +21,7 @@ const products = [
     category: "Antibiotics",
     image: "/assets/image8.jpg",
     inStock: true,
+    stock: 12,
     discount: 5,
   },
   {
@@ -29,6 +31,7 @@ const products = [
     category: "Allergy",
     image: "/assets/image9.jpg",
     inStock: true,
+    stock: 3,
     discount: 8,
   },
   {
@@ -38,6 +41,7 @@ const products = [
     category: "Pain Relief",
     image: "/assets/image10.jpg",
     inStock: true,
+    stock: 8,
     discount: 10,
   },
   {
@@ -47,6 +51,7 @@ const products = [
     category: "Supplements",
     image: "/assets/image11.jpg",
     inStock: true,
+    stock: 2,
     discount: 15,
   },
   {
@@ -56,6 +61,7 @@ const products = [
     category: "Essential",
     image: "/assets/image12.jpg",
     inStock: true,
+    stock: 30,
     discount: 5,
   },
   {
@@ -65,6 +71,7 @@ const products = [
     category: "Diabetes",
     image: "/assets/image13.jpg",
     inStock: true,
+    stock: 4,
     discount: 12,
   },
   {
@@ -73,7 +80,8 @@ const products = [
     price: 180,
     category: "Pain Relief",
     image: "/assets/image14.jpg",
-    inStock: true,
+    inStock: false,
+    stock: 0,
     discount: 8,
   },
   {
@@ -83,6 +91,7 @@ const products = [
     category: "Allergy",
     image: "/assets/image15.jpg",
     inStock: true,
+    stock: 15,
     discount: 5,
   },
   {
@@ -92,6 +101,7 @@ const products = [
     category: "Cough & Cold",
     image: "/assets/image16.jpg",
     inStock: true,
+    stock: 6,
     discount: 10,
   },
   {
@@ -101,6 +111,7 @@ const products = [
     category: "Supplements",
     image: "/assets/image17.jpg",
     inStock: true,
+    stock: 1,
     discount: 15,
   },
   {
@@ -110,6 +121,7 @@ const products = [
     category: "Digestive",
     image: "/assets/image18.jpg",
     inStock: true,
+    stock: 20,
     discount: 5,
   },
 ];

@@ -1,5 +1,4 @@
 import React, { useContext, useState, useEffect } from 'react';
-import axios from 'axios';
 import { CartContext } from '../context/CartContext';
 
 const Medicine = () => {
@@ -13,9 +12,13 @@ const Medicine = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/product');
+        const res = await fetch('http://localhost:5000/api/product');
+        if (!res.ok) {
+          throw new Error('Failed to fetch medicines');
+        }
+        const data = await res.json();
         // Map backend data to match the card layout
-        const products = res.data.data.map((p) => ({
+        const products = (data.data || []).map((p) => ({
           id: p._id,
           name: p.name,
           description: p.description,

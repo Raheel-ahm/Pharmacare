@@ -1,70 +1,90 @@
-# Getting Started with Create React App
+# Pharmacare
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A complete MERN stack web application providing a seamless online marketplace for pharmaceutical products, enabling users to browse and purchase medicines securely while providing pharmacy managers with a powerful administrative dashboard to manage inventory and oversee customer orders.
 
-## Available Scripts
+## Table of Contents
+- [Key Features](#key-features)
+- [Getting Started / Installation](#getting-started--installation)
+- [Usage](#usage)
+- [Configuration / Environment Variables](#configuration--environment-variables)
+- [Contributing](#contributing)
+- [License](#license)
+- [Contact / Acknowledgments](#contact--acknowledgments)
 
-In the project directory, you can run:
+## Key Features
+- **User Authentication:** Secure JWT-based registration and login system with role-based access control (User vs. Manager).
+- **Product Marketplace:** Dynamic and interactive catalog of medicines with real-time stock and price information.
+- **Shopping Cart & Checkout:** Seamless order placement functionality.
+- **Manager Dashboard:** Dedicated administrative interface for full CRUD operations on the medicine inventory.
+- **Order Tracking:** Managers can view, track, and update user order statuses.
+- **Responsive UI:** Built with React as a Single Page Application (SPA) for a highly interactive and fluid user experience.
 
-### `npm start`
+## Getting Started / Installation
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Prerequisites
+Make sure you have the following installed on your local machine:
+- [Node.js](https://nodejs.org/en/) (v14 or higher)
+- [MongoDB](https://www.mongodb.com/) (Local instance or MongoDB Atlas cluster)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Installation Steps
 
-### `npm test`
+1. **Clone the repository**
+   ```bash
+   git clone <your-repository-url>
+   cd Pharmacare
+   ```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+2. **Install Backend Dependencies**
+   ```bash
+   cd backend
+   npm install
+   ```
 
-### `npm run build`
+3. **Install Frontend Dependencies**
+   ```bash
+   # From the root directory of the project
+   npm install
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Usage
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. **Start the Backend Server**
+   ```bash
+   cd backend
+   npm run dev
+   ```
+   *The backend will run on port `5000` (or as configured in `.env`).*
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+2. **Start the Frontend Client**
+   ```bash
+   # In a new terminal, from the root directory
+   npm start
+   ```
+   *The React app will open in your browser at `http://localhost:3000`.*
 
-### `npm run eject`
+## Configuration / Environment Variables
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+To run this project, you will need to add the following environment variables to a `.env` file in the `backend` directory:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`PORT` = `5000`
+`MONGO_URI` = `your_mongodb_connection_string`
+`JWT_SECRET` = `your_secret_key_for_jwt`
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Contributing
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
 
-## Learn More
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## License
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Distributed under the MIT License.
 
-### Code Splitting
+## Contact / Acknowledgments
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Developer:** Raheel
+- **Acknowledgments:** Thanks to the amazing open-source community for the tools and libraries that made this project possible (React, Express, MongoDB, Node.js).

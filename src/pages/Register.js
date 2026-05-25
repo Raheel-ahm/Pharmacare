@@ -67,42 +67,44 @@ const Register = () => {
         <div className="auth-branding">
           <div className="auth-branding-content">
             <div className="auth-logo-wrapper">
-              <div className="auth-logo-icon">
-                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                  <rect width="40" height="40" rx="12" fill="white" fillOpacity="0.2"/>
-                  <path d="M20 8L20 32M8 20L32 20" stroke="white" strokeWidth="3" strokeLinecap="round"/>
-                  <circle cx="20" cy="20" r="6" stroke="white" strokeWidth="2" fill="none"/>
-                </svg>
+              <div className="auth-logo-icon bg-transparent">
+                <img src="/assets/icons/pill.svg" alt="Logo" width="40" height="40" style={{ filter: 'invert(100%)' }} />
               </div>
               <span className="auth-logo-text">PharmaCare</span>
             </div>
             
             <h1 className="auth-branding-title">Join PharmaCare</h1>
             <p className="auth-branding-desc">
-              Create your account and start your healthcare journey. Whether you're 
-              a customer or a pharmacy manager, we've got you covered.
+              Create your account and start your healthcare journey. Explore our wide 
+              catalog of medicines and health essentials.
             </p>
 
             <div className="auth-features">
               <div className="auth-feature-item">
-                <div className="auth-feature-icon">👤</div>
+                <div className="auth-feature-icon fs-3">
+                  <img src="/assets/icons/user.svg" alt="User" width="24" height="24" style={{ filter: 'invert(100%)' }} />
+                </div>
                 <div>
                   <strong>User Account</strong>
-                  <p>Browse medicines & book appointments</p>
+                  <p>Browse and buy medicines online</p>
                 </div>
               </div>
               <div className="auth-feature-item">
-                <div className="auth-feature-icon">🔧</div>
+                <div className="auth-feature-icon fs-3">
+                  <img src="/assets/icons/shopping-cart.svg" alt="Cart" width="24" height="24" style={{ filter: 'invert(100%)' }} />
+                </div>
                 <div>
-                  <strong>Manager Account</strong>
-                  <p>Manage inventory, orders & appointments</p>
+                  <strong>Express Delivery</strong>
+                  <p>Get medications delivered straight to your door</p>
                 </div>
               </div>
               <div className="auth-feature-item">
-                <div className="auth-feature-icon">🔒</div>
+                <div className="auth-feature-icon fs-3">
+                  <img src="/assets/icons/shield.svg" alt="Shield" width="24" height="24" style={{ filter: 'invert(100%)' }} />
+                </div>
                 <div>
                   <strong>Secure & Private</strong>
-                  <p>Your data is encrypted and protected</p>
+                  <p>Your health data is encrypted and protected</p>
                 </div>
               </div>
             </div>
@@ -118,56 +120,27 @@ const Register = () => {
             </div>
 
             {error && (
-              <div className="auth-alert auth-alert-error">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                  <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 10.5a.75.75 0 110-1.5.75.75 0 010 1.5zM8.75 4.75a.75.75 0 00-1.5 0v3.5a.75.75 0 001.5 0v-3.5z"/>
-                </svg>
+              <div className="auth-alert auth-alert-error d-flex align-items-center gap-2">
+                <img src="/assets/icons/x-circle.svg" alt="Error" width="16" height="16" />
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} id="register-form">
-              {/* Role selector */}
-              <div className="auth-role-selector">
-                <button
-                  type="button"
-                  className={`auth-role-option ${formData.role === 'user' ? 'active' : ''}`}
-                  onClick={() => setFormData({ ...formData, role: 'user' })}
-                  id="role-user-btn"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                  </svg>
-                  <span>User</span>
-                </button>
-                <button
-                  type="button"
-                  className={`auth-role-option ${formData.role === 'manager' ? 'active' : ''}`}
-                  onClick={() => setFormData({ ...formData, role: 'manager' })}
-                  id="role-manager-btn"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                    <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
-                  </svg>
-                  <span>Manager</span>
-                </button>
-              </div>
 
               <div className="auth-form-grid">
                 <div className="auth-input-group">
                   <label htmlFor="register-name">Full Name</label>
-                  <div className="auth-input-wrapper">
-                    <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-                      <circle cx="12" cy="7" r="4"/>
-                    </svg>
+                  <div className="auth-input-wrapper position-relative">
+                    <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }}>
+                      <img src="/assets/icons/user.svg" alt="User" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                    </span>
                     <input
                       type="text"
                       id="register-name"
                       name="name"
-                      placeholder="John Doe"
+                      className="form-control ps-5 py-2"
+                      placeholder="Enter your full name"
                       value={formData.name}
                       onChange={handleChange}
                       required
@@ -177,15 +150,16 @@ const Register = () => {
 
                 <div className="auth-input-group">
                   <label htmlFor="register-phone">Phone Number</label>
-                  <div className="auth-input-wrapper">
-                    <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
-                    </svg>
+                  <div className="auth-input-wrapper position-relative">
+                    <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }}>
+                      <img src="/assets/icons/phone.svg" alt="Phone" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                    </span>
                     <input
                       type="tel"
                       id="register-phone"
                       name="phone"
-                      placeholder="+92 300 1234567"
+                      className="form-control ps-5 py-2"
+                      placeholder="Enter your phone number"
                       value={formData.phone}
                       onChange={handleChange}
                     />
@@ -193,18 +167,18 @@ const Register = () => {
                 </div>
               </div>
 
-              <div className="auth-input-group">
+              <div className="auth-input-group mt-3">
                 <label htmlFor="register-email">Email Address</label>
-                <div className="auth-input-wrapper">
-                  <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                    <path d="M22 4L12 13 2 4"/>
-                  </svg>
+                <div className="auth-input-wrapper position-relative">
+                  <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }}>
+                    <img src="/assets/icons/mail.svg" alt="Mail" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                  </span>
                   <input
                     type="email"
                     id="register-email"
                     name="email"
-                    placeholder="you@example.com"
+                    className="form-control ps-5 py-2"
+                    placeholder="Enter your email address"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -212,19 +186,19 @@ const Register = () => {
                 </div>
               </div>
 
-              <div className="auth-form-grid">
+              <div className="auth-form-grid mt-1">
                 <div className="auth-input-group">
                   <label htmlFor="register-password">Password</label>
-                  <div className="auth-input-wrapper">
-                    <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="11" width="18" height="11" rx="2"/>
-                      <path d="M7 11V7a5 5 0 0110 0v4"/>
-                    </svg>
+                  <div className="auth-input-wrapper position-relative">
+                    <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }}>
+                      <img src="/assets/icons/lock.svg" alt="Lock" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                    </span>
                     <input
                       type={showPassword ? 'text' : 'password'}
                       id="register-password"
                       name="password"
-                      placeholder="Min. 6 characters"
+                      className="form-control ps-5 pe-4 py-2"
+                      placeholder="Enter secure password"
                       value={formData.password}
                       onChange={handleChange}
                       required
@@ -235,16 +209,16 @@ const Register = () => {
 
                 <div className="auth-input-group">
                   <label htmlFor="register-confirm-password">Confirm Password</label>
-                  <div className="auth-input-wrapper">
-                    <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="11" width="18" height="11" rx="2"/>
-                      <path d="M7 11V7a5 5 0 0110 0v4"/>
-                    </svg>
+                  <div className="auth-input-wrapper position-relative">
+                    <span className="auth-input-icon d-flex align-items-center ms-2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }}>
+                      <img src="/assets/icons/lock.svg" alt="Lock" width="18" height="18" style={{ filter: 'invert(60%)' }} />
+                    </span>
                     <input
                       type={showPassword ? 'text' : 'password'}
                       id="register-confirm-password"
                       name="confirmPassword"
-                      placeholder="Re-enter password"
+                      className="form-control ps-5 pe-5 py-2"
+                      placeholder="Confirm password"
                       value={formData.confirmPassword}
                       onChange={handleChange}
                       required
@@ -252,20 +226,15 @@ const Register = () => {
                     />
                     <button
                       type="button"
-                      className="auth-toggle-password"
+                      className="auth-toggle-password border-0 bg-transparent"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label="Toggle password visibility"
+                      style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }}
                     >
                       {showPassword ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
-                          <line x1="1" y1="1" x2="23" y2="23"/>
-                        </svg>
+                        <img src="/assets/icons/eye-off.svg" alt="Hide" width="18" height="18" style={{ filter: 'invert(50%)' }} />
                       ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                          <circle cx="12" cy="12" r="3"/>
-                        </svg>
+                        <img src="/assets/icons/eye.svg" alt="Show" width="18" height="18" style={{ filter: 'invert(50%)' }} />
                       )}
                     </button>
                   </div>
@@ -274,30 +243,30 @@ const Register = () => {
 
               <button
                 type="submit"
-                className="auth-submit-btn"
+                className="auth-submit-btn w-100 mt-4 d-flex justify-content-center align-items-center gap-2"
                 id="register-submit"
                 disabled={loading}
               >
                 {loading ? (
-                  <span className="auth-spinner"></span>
+                  <span className="auth-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                 ) : (
                   <>
                     Create Account
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
+                    <img src="/assets/icons/chevron-left.svg" alt="Arrow" width="18" height="18" style={{ filter: 'invert(100%)', transform: 'rotate(180deg)' }} />
                   </>
                 )}
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>or</span>
+            <div className="auth-divider my-4 d-flex align-items-center">
+              <span className="border-top flex-grow-1"></span>
+              <span className="mx-3 text-muted">or</span>
+              <span className="border-top flex-grow-1"></span>
             </div>
 
-            <p className="auth-switch-text">
+            <p className="auth-switch-text text-center">
               Already have an account?{' '}
-              <Link to="/login" className="auth-switch-link">Sign In</Link>
+              <Link to="/login" className="auth-switch-link text-decoration-none fw-bold">Sign In</Link>
             </p>
           </div>
         </div>

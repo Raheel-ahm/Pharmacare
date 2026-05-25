@@ -6,7 +6,6 @@ const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorHandler");
 
 // Route imports
-const appointmentRoutes = require("./routes/appointmentRoute");
 const orderRoutes = require("./routes/orderRoute");
 const productRoutes = require("./routes/productRoute");
 const authRoutes = require("./routes/authRoute");
@@ -18,7 +17,6 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
-app.use("/api/appointment", appointmentRoutes);
 app.use("/api/order", orderRoutes);
 app.use("/api/product", productRoutes);
 app.use("/api/auth", authRoutes);

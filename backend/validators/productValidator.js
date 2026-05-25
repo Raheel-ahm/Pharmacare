@@ -14,6 +14,7 @@ const createProductSchema = Joi.object({
   category: Joi.string().max(100).optional(),
   image: Joi.string().max(500).allow("", null).optional(),
   inStock: Joi.boolean().optional(),
+  stock: Joi.number().integer().min(0).optional(),
   discount: Joi.number().min(0).max(100).optional().messages({
     "number.max": "Discount cannot exceed 100%",
   }),
@@ -26,6 +27,7 @@ const updateProductSchema = Joi.object({
   category: Joi.string().max(100).optional(),
   image: Joi.string().max(500).allow("", null).optional(),
   inStock: Joi.boolean().optional(),
+  stock: Joi.number().integer().min(0).optional(),
   discount: Joi.number().min(0).max(100).optional(),
 }).min(1).messages({
   "object.min": "At least one field must be provided to update",
