@@ -14,7 +14,7 @@ const seedManager = async () => {
       await User.create({
         name: "Admin Manager",
         email: email,
-        password: "password123", // Will be hashed by pre-save middleware
+        password: process.env.MANAGER_PASSWORD || "password123", // Will be hashed by pre-save middleware
         phone: "03001234567",
         role: "manager",
       });

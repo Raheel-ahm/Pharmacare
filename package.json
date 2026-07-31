@@ -2,6 +2,7 @@
   "name": "pharmacare",
   "version": "0.1.0",
   "private": true,
+  "proxy": "http://localhost:5000",
   "dependencies": {
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
@@ -18,7 +19,9 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "install-all": "npm install && npm install --prefix backend",
+    "render-build": "npm run install-all && npm run build"
   },
   "eslintConfig": {
     "extends": [

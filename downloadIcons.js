@@ -9,10 +9,20 @@ if (!fs.existsSync(iconsDir)) {
 
 const icons = ['user', 'settings', 'edit', 'trash-2', 'plus', 'menu', 'log-out', 'mail', 'phone', 'lock', 'eye', 'eye-off', 'check-circle', 'x-circle', 'activity', 'box', 'shopping-cart', 'shield', 'alert-circle', 'heart', 'calendar', 'home', 'chevron-left', 'stethoscope', 'pill'];
 
+// Map of local file names to current Lucide icon names on GitHub
+const renameMap = {
+  'edit': 'pencil',
+  'check-circle': 'circle-check',
+  'x-circle': 'circle-x',
+  'alert-circle': 'circle-alert',
+  'home': 'house'
+};
+
 let completed = 0;
 icons.forEach(icon => {
+  const downloadName = renameMap[icon] || icon;
   const file = fs.createWriteStream(path.join(iconsDir, `${icon}.svg`));
-  https.get(`https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/${icon}.svg`, response => {
+  https.get(`https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/${downloadName}.svg`, response => {
     response.pipe(file);
     file.on('finish', () => {
       file.close();

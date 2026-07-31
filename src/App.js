@@ -11,6 +11,7 @@ import Checkout from "./pages/Checkout";
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ManagerDashboard from './pages/ManagerDashboard';
+import ManagerLogin from './pages/ManagerLogin';
 
 import Navbar from './components/Navbar';
 
@@ -23,7 +24,7 @@ const ManagerRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="mgr-loading"><div className="mgr-loading-spinner"></div></div>;
   if (!user || (user.role !== 'manager' && user.role !== 'admin')) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/manager-login" replace />;
   }
   return children;
 };
@@ -58,6 +59,7 @@ function AppRoutes() {
       {/* Auth pages — no navbar */}
       <Route path="/login" element={user ? (user.role === 'manager' || user.role === 'admin' ? <Navigate to="/manager" replace /> : <Navigate to="/home" replace />) : <Login />} />
       <Route path="/register" element={user ? (user.role === 'manager' || user.role === 'admin' ? <Navigate to="/manager" replace /> : <Navigate to="/home" replace />) : <Register />} />
+      <Route path="/manager-login" element={user ? (user.role === 'manager' || user.role === 'admin' ? <Navigate to="/manager" replace /> : <Navigate to="/home" replace />) : <ManagerLogin />} />
 
       {/* Manager dashboard — no navbar */}
       <Route path="/manager" element={<ManagerRoute><ManagerDashboard /></ManagerRoute>} />

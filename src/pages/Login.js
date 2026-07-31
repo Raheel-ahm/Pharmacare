@@ -8,7 +8,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -19,12 +19,14 @@ const Login = () => {
     try {
       const userData = await login(email, password);
       
-      // Route based on role
+      // Restrict manager accounts from using customer login
       if (userData.role === 'manager' || userData.role === 'admin') {
-        navigate('/manager');
-      } else {
-        navigate('/home');
+        logout();
+        setError('Access Denied: Managers must login through the Manager Portal.');
+        return;
       }
+      
+      navigate('/home');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
     } finally {
@@ -177,7 +179,7 @@ const Login = () => {
 
             <div className="auth-role-hint mt-4 d-flex align-items-start gap-2 p-3 bg-light rounded text-muted small">
               <img src="/assets/icons/shield.svg" alt="Info" width="16" height="16" className="mt-1" style={{ filter: 'invert(50%)' }} />
-              <span>Managers are automatically redirected to the dashboard after login</span>
+              <span>Are you a manager? <Link to="/manager-login" className="fw-bold text-decoration-none" style={{ color: '#008080' }}>Go to Manager Portal</Link></span>
             </div>
           </div>
         </div>
