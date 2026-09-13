@@ -26,15 +26,22 @@ app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Pharmacare API is running" });
 });
 
-// Serve static assets in production
+// Serve static assets in production if build folder exists, otherwise root API route
 const path = require("path");
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../build")));
-  app.get("*", (req, res, next) => {
+const fs = require("fs");
+const buildPath = path.join(__dirname, "../build");
+
+if (process.env.NODE_ENV === "production" && fs.existsSync(buildPath)) {
+  app.use(express.static(buildPath));
+  app.get("/(.*)", (req, res, next) => {
     if (req.originalUrl.startsWith("/api")) {
       return next();
     }
-    res.sendFile(path.resolve(__dirname, "../", "build", "index.html"));
+    res.sendFile(path.resolve(buildPath, "index.html"));
+  });
+} else {
+  app.get("/", (req, res) => {
+    res.json({ success: true, message: "Pharmacare Backend API is running" });
   });
 }
 
