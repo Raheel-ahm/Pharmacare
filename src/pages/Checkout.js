@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import API_URL from '../config/api';
 
 const Checkout = () => {
   const { cartItems, total, clearCart } = useContext(CartContext);
@@ -37,7 +38,7 @@ const Checkout = () => {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/order", {
+      const res = await fetch(`${API_URL}/api/order`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

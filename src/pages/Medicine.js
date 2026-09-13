@@ -1,5 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
+import API_URL from '../config/api';
 
 const Medicine = () => {
   const { addToCart } = useContext(CartContext);
@@ -12,7 +13,7 @@ const Medicine = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('/api/product');
+        const res = await fetch(`${API_URL}/api/product`);
         if (!res.ok) {
           throw new Error('Failed to fetch medicines');
         }

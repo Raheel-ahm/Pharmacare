@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import API_URL from '../config/api';
 
-const API = '/api';
+const API = `${API_URL}/api`;
 
 const ManagerDashboard = () => {
   const { user, token, logout } = useAuth();
