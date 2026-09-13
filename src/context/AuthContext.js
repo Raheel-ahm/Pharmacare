@@ -34,45 +34,65 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const res = await fetch(`${API}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      const error = new Error('Login failed');
-      error.response = { data };
-      throw error;
+    try {
+      const res = await fetch(`${API}/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+      });
+      let data;
+      try {
+        data = await res.json();
+      } catch (jsonErr) {
+        throw new Error(`Server returned non-JSON response (Status ${res.status}). Please check API URL.`);
+      }
+      if (!res.ok) {
+        const error = new Error(data?.message || 'Login failed');
+        error.response = { data };
+        throw error;
+      }
+      const { token: newToken, ...userData } = data.data;
+      localStorage.setItem('pharmacare_token', newToken);
+      setToken(newToken);
+      setUser(userData);
+      return userData;
+    } catch (err) {
+      console.error('Login request failed:', err);
+      throw err;
     }
-    const { token: newToken, ...userData } = data.data;
-    localStorage.setItem('pharmacare_token', newToken);
-    setToken(newToken);
-    setUser(userData);
-    return userData;
   };
 
   const register = async (name, email, password, phone, role = 'user') => {
-    const res = await fetch(`${API}/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ name, email, password, phone, role })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      const error = new Error('Registration failed');
-      error.response = { data };
-      throw error;
+    try {
+      const res = await fetch(`${API}/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name, email, password, phone, role })
+      });
+      let data;
+      try {
+        data = await res.json();
+      } catch (jsonErr) {
+        throw new Error(`Server returned non-JSON response (Status ${res.status}). Please check API URL.`);
+      }
+      if (!res.ok) {
+        const error = new Error(data?.message || 'Registration failed');
+        error.response = { data };
+        throw error;
+      }
+      const { token: newToken, ...userData } = data.data;
+      localStorage.setItem('pharmacare_token', newToken);
+      setToken(newToken);
+      setUser(userData);
+      return userData;
+    } catch (err) {
+      console.error('Registration request failed:', err);
+      throw err;
     }
-    const { token: newToken, ...userData } = data.data;
-    localStorage.setItem('pharmacare_token', newToken);
-    setToken(newToken);
-    setUser(userData);
-    return userData;
   };
 
   const logout = () => {
